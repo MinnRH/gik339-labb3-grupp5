@@ -13,7 +13,7 @@ const PORT = process.env.PORT || 3000;
 // Hjälpare för id-generering (använd den i Uppgift 3)
 function nextId() {
   const n = tasks.length + 1;
-  return String(n).padStart(3, '0');
+  return String(n).padStart(3, "0");
 }
 
 //Fördefinierad array som simulerar lagring av uppgifter
@@ -33,12 +33,19 @@ const tasks = []; // ändra inte namnet på denna variabel
  * Servern ska köras på porten lagrad i den *befintliga* variabeln PORT
  * Konfigurera servern så att den kan ta emot data i JSON-format.
  * Skriv din kod här nedanför: ** */
+const express = require("express");
+server = express();
+server.use(express.json()).use(express.urlencoded({ extended: false }));
+server.listen(PORT);
 
 /* ** Uppgift 2:
  * Skapa endpointen GET /tasks.
  * Svaret ska bestå av hela tasks-arrayen, dvs. *alla* tasks.
  *
  * Skriv din kod här nedanför: ** */
+server.get("/tasks", (req, res) => {
+  res.json(tasks);
+});
 
 /* ** Uppgift 3:
  * Skapa endpointen POST /tasks. Den ska simulera att en ny uppgift (task) skapas,
@@ -52,6 +59,22 @@ const tasks = []; // ändra inte namnet på denna variabel
  * Annars ska servern svara med den skapade uppgiften och en statuskod som visar att något har skapats.
  *
  * Skriv din kod här nedanför: ** */
+server.post("/tasks", (req, res) => {
+  const data = req.body;
+
+  if (data.title == null || data.title == undefined) {
+    return res.status(422).json("Fel inmatning");
+  }
+
+  const newTask = {
+    id: nextId(),
+    title: data.title,
+    dueDate: data.dueDate,
+    done: false,
+  };
+  tasks.append(newTask);
+  res.status(201).json(newTask);
+});
 
 /* ** Uppgift 4:
  * Skapa en GET-endpoint för att hämta *en* task.
