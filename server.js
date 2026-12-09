@@ -62,7 +62,7 @@ server.get("/tasks", (req, res) => {
 server.post("/tasks", (req, res) => {
   const data = req.body;
 
-  if (data.title == null || data.title == undefined) {
+  if (!data.title) {
     return res.status(422).json("Fel inmatning");
   }
 
@@ -72,7 +72,8 @@ server.post("/tasks", (req, res) => {
     dueDate: data.dueDate,
     done: false,
   };
-  tasks.append(newTask);
+
+  tasks.push(newTask);
   res.status(201).json(newTask);
 });
 
@@ -82,3 +83,12 @@ server.post("/tasks", (req, res) => {
  * Servern ska svara med den task som hittas, eller med en lämplig felkod om ingen task med det id:t finns.
  *
  * Skriv din kod här nedanför: ** */
+
+server.get("/tasks/:id", (req, res) => {
+  const taskId = req.params.id;
+  const requestedTask = tasks.find(({ id }) => id === taskId);
+  if (!requestedTask) {
+    return res.status(404).json("Uppgiften finns inte.");
+  }
+  res.json(requestedTask);
+});
